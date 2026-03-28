@@ -1,6 +1,7 @@
 """Product and order API blueprint for VillagePOS."""
 import json
-from flask import Blueprint, request, jsonify
+import queue
+from flask import Blueprint, request, jsonify, Response, current_app
 from models import db, Product, Order, OrderItem
 
 api = Blueprint("api", __name__, url_prefix="/api")
@@ -15,6 +16,28 @@ def serialize_product(p):
         "stock": p.stock,
         "unlimited": p.unlimited,
     }
+
+
+@api.route("/stream")
+def stream():
+    """SSE endpoint — clients subscribe here for real-time order events."""
+    from app import sse_listeners  # pylint: disable=import-outside-toplevel
+    q = queue.Queue(maxsize=50)
+    sse_listeners.append(q)
+
+    def generate():
+        try:
+            while True:
+                try:
+                    event, data = q.get(timeout=30)
+                    yield f"event: {event}\ndata: {data}\n\n"
+                except queue.Empty:
+                    yield ": keepalive\n\n"
+        finally:
+            sse_listeners.remove(q)
+
+    return Response(generate(), mimetype="text/event-stream",
+                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @api.route("/products", methods=["GET"])
@@ -99,10 +122,17 @@ def create_order():
     db.session.add(order)
     db.session.commit()
 
+    mode = current_app.config["APP_MODE"]
+    order_data = serialize_order(order)
+
+    if mode == "printer":
+        from printer import print_ticket  # pylint: disable=import-outside-toplevel
+        print_ticket(order.uuid, order_data["items"])
+
     from app import broadcast  # pylint: disable=import-outside-toplevel
     broadcast("new_order", json.dumps({"uuid": order.uuid}))
 
-    return jsonify(serialize_order(order)), 201
+    return jsonify(order_data), 201
 
 
 @api.route("/orders/<order_uuid>", methods=["GET"])
