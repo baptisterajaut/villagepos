@@ -1,6 +1,7 @@
 """Product and order API blueprint for VillagePOS."""
+import json
 from flask import Blueprint, request, jsonify
-from models import db, Product
+from models import db, Product, Order, OrderItem
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -62,3 +63,59 @@ def delete_product(product_id):
     db.session.delete(p)
     db.session.commit()
     return jsonify({"ok": True})
+
+
+def serialize_order(o):
+    """Return a JSON-serializable dict for an Order."""
+    return {
+        "uuid": o.uuid,
+        "status": o.status,
+        "created_at": o.created_at.isoformat(),
+        "items": [
+            {
+                "product_id": item.product_id,
+                "product_name": item.product.name,
+                "quantity": item.quantity,
+            }
+            for item in o.items
+        ],
+    }
+
+
+@api.route("/orders", methods=["POST"])
+def create_order():
+    """Create a new order with one or more items."""
+    data = request.get_json()
+    items_data = data.get("items", [])
+    if not items_data:
+        return jsonify({"error": "No items"}), 400
+
+    order = Order()
+    for item in items_data:
+        order.items.append(OrderItem(
+            product_id=item["product_id"],
+            quantity=item["quantity"],
+        ))
+    db.session.add(order)
+    db.session.commit()
+
+    from app import broadcast  # pylint: disable=import-outside-toplevel
+    broadcast("new_order", json.dumps({"uuid": order.uuid}))
+
+    return jsonify(serialize_order(order)), 201
+
+
+@api.route("/orders/<order_uuid>", methods=["GET"])
+def get_order(order_uuid):
+    """Return a single order by UUID."""
+    order = Order.query.filter_by(uuid=order_uuid).first()
+    if not order:
+        return jsonify({"error": "Not found"}), 404
+    return jsonify(serialize_order(order))
+
+
+@api.route("/orders", methods=["GET"])
+def list_orders():
+    """Return the 50 most recent orders."""
+    orders = Order.query.order_by(Order.created_at.desc()).limit(50).all()
+    return jsonify([serialize_order(o) for o in orders])
