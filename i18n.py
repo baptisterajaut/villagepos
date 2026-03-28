@@ -5,9 +5,9 @@ import os
 _cache: dict[str, dict] = {}
 
 
-def load_translations(lang: str) -> dict:
+def load_translations(lang: str, use_cache: bool = True) -> dict:
     """Load and cache translations for the given language code."""
-    if lang in _cache:
+    if use_cache and lang in _cache:
         return _cache[lang]
     path = os.path.join(os.path.dirname(__file__), "static", "lang", f"{lang}.json")
     with open(path, encoding="utf-8") as f:

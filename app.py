@@ -35,7 +35,7 @@ def create_app():
     @flask_app.context_processor
     def inject_i18n():
         lang = flask_request.args.get("lang") or flask_request.cookies.get("lang") or "fr"
-        translations = load_translations(lang)
+        translations = load_translations(lang, use_cache=not flask_app.debug)
         return {"t": lambda key: translate(translations, key), "lang": lang}
 
     with flask_app.app_context():
