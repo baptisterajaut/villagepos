@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.dashboard') }} — {{ t('app.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('nav.dashboard') }}</h1>
+<div class="dash-grid">
+    <div class="dash-card">
+        <h2>{{ t('order.recent') }}</h2>
+        <div id="orders-list"></div>
+    </div>
+    <div class="dash-card">
+        <h2>{{ t('stock.level') }}</h2>
+        <table>
+            <thead><tr><th>{{ t('product.name') }}</th><th>{{ t('product.stock') }}</th></tr></thead>
+            <tbody id="stock-table"></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

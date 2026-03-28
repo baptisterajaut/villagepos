@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.display') }} — {{ t('app.title') }}{% endblock %}
+{% block content %}
+<div class="qr-container" id="qr-container">
+    <p id="qr-waiting" style="font-size:1.5rem; color:#888;">{{ t('display.waiting') }}</p>
+    <div id="qr-code"></div>
+    <p id="qr-uuid" style="margin-top:1rem; font-family:monospace; font-size:0.9rem; color:#888;"></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="{{ url_for('static', filename='js/display.js') }}"></script>
+{% endblock %}
