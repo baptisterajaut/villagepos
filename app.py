@@ -17,8 +17,14 @@ def create_app():
 
     db.init_app(flask_app)
 
-    from routes.api import api  # pylint: disable=import-outside-toplevel
-    flask_app.register_blueprint(api)
+    from routes.products import products_bp  # pylint: disable=import-outside-toplevel
+    flask_app.register_blueprint(products_bp)
+
+    from routes.orders import orders_bp  # pylint: disable=import-outside-toplevel
+    flask_app.register_blueprint(orders_bp)
+
+    from routes.sessions import sessions_bp  # pylint: disable=import-outside-toplevel
+    flask_app.register_blueprint(sessions_bp)
 
     from routes.pages import pages  # pylint: disable=import-outside-toplevel
     flask_app.register_blueprint(pages)
