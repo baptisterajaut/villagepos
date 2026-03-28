@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ t('app.title') }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('pages.admin', lang=lang) }}" class="nav-link">{{ t('nav.admin') }}</a>
+        <a href="{{ url_for('pages.caisse', lang=lang) }}" class="nav-link">{{ t('nav.register') }}</a>
+        <a href="{{ url_for('pages.bar_page', lang=lang) }}" class="nav-link">{{ t('nav.bar') }}</a>
+        <a href="{{ url_for('pages.dashboard', lang=lang) }}" class="nav-link">{{ t('nav.dashboard') }}</a>
+        <span class="nav-spacer"></span>
+        <a href="?lang={{ 'en' if lang == 'fr' else 'fr' }}" class="nav-link lang-switch">{{ t('lang.switch') }}</a>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        const LANG = "{{ lang }}";
+        let T = {};
+        fetch(`/static/lang/${LANG}.json`).then(r => r.json()).then(d => T = d);
+        function t(key) { return T[key] || key; }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

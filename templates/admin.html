@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.admin') }} — {{ t('app.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('nav.admin') }}</h1>
+
+<div id="product-form" style="display:none;" class="order-detail">
+    <div class="form-group">
+        <label>{{ t('product.name') }}</label>
+        <input type="text" id="pf-name">
+    </div>
+    <div class="form-group">
+        <label>{{ t('product.price') }}</label>
+        <input type="number" step="0.01" id="pf-price">
+    </div>
+    <div class="form-group">
+        <label>{{ t('product.stock') }}</label>
+        <input type="number" id="pf-stock">
+    </div>
+    <div class="form-group">
+        <label>
+            <input type="checkbox" id="pf-unlimited">
+            {{ t('product.unlimited') }}
+        </label>
+    </div>
+    <button class="btn btn-primary" onclick="saveProduct()">{{ t('product.save') }}</button>
+    <button class="btn btn-secondary" onclick="cancelEdit()">{{ t('product.cancel') }}</button>
+</div>
+
+<button class="btn btn-primary" id="btn-add" onclick="showAddForm()" style="margin-bottom:1rem;">+ {{ t('product.add') }}</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>{{ t('product.name') }}</th>
+            <th>{{ t('product.price') }}</th>
+            <th>{{ t('product.stock') }}</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody id="product-table"></tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

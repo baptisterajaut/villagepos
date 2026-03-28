@@ -20,6 +20,9 @@ def create_app():
     from routes.api import api  # pylint: disable=import-outside-toplevel
     flask_app.register_blueprint(api)
 
+    from routes.pages import pages  # pylint: disable=import-outside-toplevel
+    flask_app.register_blueprint(pages)
+
     from i18n import load_translations, translate  # pylint: disable=import-outside-toplevel
     from flask import request as flask_request  # pylint: disable=import-outside-toplevel
 
