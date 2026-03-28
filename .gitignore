@@ -1,0 +1,8 @@
+docs/superpowers/
+__pycache__/
+*.pyc
+*.db
+.env
+venv/
+.venv/
+instance/

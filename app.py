@@ -1,0 +1,54 @@
+"""Flask application factory and SSE broadcast hub for VillagePOS."""
+import os
+import queue
+
+from flask import Flask
+
+from models import db, Product
+
+sse_listeners: list[queue.Queue] = []
+
+
+def create_app():
+    """Create and configure the Flask application."""
+    flask_app = Flask(__name__)
+    flask_app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///villagepos.db"
+    flask_app.config["APP_MODE"] = os.environ.get("APP_MODE", "demo")
+
+    db.init_app(flask_app)
+
+    with flask_app.app_context():
+        db.create_all()
+        seed_products()
+
+    return flask_app
+
+
+def seed_products():
+    """Seed default products if the table is empty."""
+    if Product.query.count() == 0:
+        defaults = [
+            Product(name="Biere", price=2.50, stock=100, unlimited=False),
+            Product(name="Vin", price=3.00, stock=50, unlimited=False),
+            Product(name="Saucisse", price=4.00, stock=80, unlimited=False),
+            Product(name="Soft", price=1.50, stock=0, unlimited=True),
+        ]
+        db.session.add_all(defaults)
+        db.session.commit()
+
+
+def broadcast(event: str, data: str):
+    """Push an SSE event to all connected listeners, pruning dead queues."""
+    dead = []
+    for q in sse_listeners:
+        try:
+            q.put_nowait((event, data))
+        except queue.Full:
+            dead.append(q)
+    for q in dead:
+        sse_listeners.remove(q)
+
+
+if __name__ == "__main__":
+    app = create_app()
+    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True)
