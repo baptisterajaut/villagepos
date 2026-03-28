@@ -1,5 +1,17 @@
 # VillagePOS
 
+*Village **P**oint **o**f **S**ale*
+
+<p align="center">
+  <img src="screenshots/checkout.jpg" alt="Checkout interface" width="300">
+</p>
+
+> **POC** — This is a proof of concept. QR codes are displayed on screen (demo mode) or printed to console (printer mode). Physical thermal printing (PT-210) is not yet implemented.
+
+> **No security** — No authentication, no encryption at rest. Intended for use on a private network (WiFi) only.
+
+> [Lire en français](README.fr.md)
+
 Order and token management system for village festivals. Staff creates orders at the checkout, prints QR codes on thermal tickets, and the bar scans them to serve items and track inventory.
 
 ## Quick Start
@@ -72,3 +84,11 @@ All endpoints under `/api/`:
 ```bash
 .venv/bin/pytest tests/ -v
 ```
+
+## License
+
+This project is released under the [Unlicense](LICENSE) — public domain.
+
+## Credits
+
+Built with AI-assisted coding (Claude Code / Anthropic).
