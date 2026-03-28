@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.bar') }} — {{ t('app.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('nav.bar') }}</h1>
+
+<div id="scanner-section">
+    <div class="scanner-container">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="scan-canvas"></canvas>
+    </div>
+    <p style="text-align:center; color:#888;">{{ t('order.scan') }}</p>
+</div>
+
+<div id="order-section" style="display:none;">
+    <div class="order-detail" id="order-detail"></div>
+    <button class="btn btn-secondary" onclick="backToScanner()">{{ t('order.scan') }}</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="{{ url_for('static', filename='js/bar.js') }}"></script>
+{% endblock %}
