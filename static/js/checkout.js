@@ -56,10 +56,13 @@ function renderGrid() {
     const grid = document.getElementById('product-grid');
     grid.innerHTML = products.map(p => {
         const qty = cart[p.id] || 0;
-        const outOfStock = !overbooking && !p.unlimited && p.stock <= 0;
+        const remaining = p.unlimited ? null : p.stock - qty;
+        const outOfStock = !overbooking && !p.unlimited && remaining <= 0;
         const disabled = outOfStock ? 'disabled' : '';
+        const stockLabel = p.unlimited ? '∞' : remaining;
         return `<div class="product-card ${qty ? 'selected' : ''} ${disabled}"
                      onclick="${outOfStock ? '' : `addProduct(${p.id})`}">
+            <div class="stock-badge">${stockLabel}</div>
             <div class="name">${p.name}</div>
             <div class="qty">${qty || ''}</div>
         </div>`;
