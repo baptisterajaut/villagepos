@@ -10,8 +10,16 @@ async function loadSession() {
     const resp = await fetch('/api/sessions/current');
     if (resp.ok) {
         const s = await resp.json();
+        const summResp = await fetch(`/api/sessions/${s.id}/summary`);
+        const summ = await summResp.json();
         section.innerHTML = `
             <p><strong>${t('session.open')}</strong> — ${new Date(s.opened_at).toLocaleString()}</p>
+            <div class="summary-grid" style="margin:var(--gap) 0;">
+                <div class="summary-stat"><div class="label">${t('session.total_orders')}</div><div class="value">${summ.total_orders}</div></div>
+                <div class="summary-stat"><div class="label">${t('session.fully_served')}</div><div class="value">${summ.fully_served}</div></div>
+                <div class="summary-stat"><div class="label">${t('session.revenue')}</div><div class="value">${formatCents(summ.revenue)}</div></div>
+                <div class="summary-stat"><div class="label">${t('session.profit')}</div><div class="value">${formatCents(summ.profit)}</div></div>
+            </div>
             <button class="btn btn-danger" onclick="closeSession(${s.id})">${t('session.close')}</button>
         `;
     } else {
@@ -146,6 +154,9 @@ async function deleteProduct(id) {
 // SSE
 const evtSource = new EventSource('/api/stream');
 evtSource.addEventListener('stock_update', () => loadProducts());
+evtSource.addEventListener('new_order', () => loadSession());
+evtSource.addEventListener('item_served', () => loadSession());
+evtSource.addEventListener('item_unserved', () => loadSession());
 evtSource.addEventListener('session_changed', () => { loadSession(); loadHistory(); });
 
 loadProducts();
