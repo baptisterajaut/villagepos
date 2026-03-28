@@ -1,20 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav.bar') }} — {{ t('app.title') }}{% endblock %}
 {% block content %}
-<h1>{{ t('nav.bar') }}</h1>
 
 <div id="scanner-section">
     <div class="scanner-container">
         <video id="video" autoplay playsinline></video>
         <canvas id="scan-canvas"></canvas>
     </div>
-    <p style="text-align:center; color:#888;">{{ t('order.scan') }}</p>
+    <p style="text-align:center; color:#888; font-size:20px;">{{ t('order.scan') }}</p>
 </div>
 
 <div id="order-section" style="display:none;">
-    <div class="order-detail" id="order-detail"></div>
-    <button class="btn btn-secondary" onclick="backToScanner()">{{ t('order.scan') }}</button>
+    <div id="served-status"></div>
+    <div id="serve-buttons"></div>
+    <div class="action-bar">
+        <button class="btn btn-undo" id="btn-bar-undo" onclick="undoLastServe()" disabled>↩</button>
+        <button class="btn btn-primary" style="flex:2;" onclick="confirmAndBack()">{{ t('order.confirm') }}</button>
+    </div>
 </div>
+
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>

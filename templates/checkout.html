@@ -1,13 +1,38 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav.checkout') }} — {{ t('app.title') }}{% endblock %}
 {% block content %}
-<h1>{{ t('nav.checkout') }}</h1>
-<div class="product-grid" id="product-grid"></div>
-<div class="cart" id="cart" style="display:none;">
-    <h2>{{ t('order.detail') }}</h2>
-    <div id="cart-items"></div>
+
+<div id="no-session" class="no-session" style="display:none;">
+    <button class="btn btn-primary btn-huge" onclick="openSession()">{{ t('session.open') }}</button>
 </div>
-<button class="btn btn-primary" id="btn-validate" onclick="validateOrder()" disabled>{{ t('order.validate') }}</button>
+
+<div id="checkout-ui" style="display:none;">
+    <div class="product-grid" id="product-grid"></div>
+
+    <div class="cart" id="cart" style="display:none;">
+        <div id="cart-items"></div>
+        <div class="cart-total">
+            <span>{{ t('order.total') }}</span>
+            <span id="cart-total">0,00 €</span>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button class="btn btn-undo" id="btn-undo" onclick="undoLast()" disabled>↩</button>
+        <button class="btn btn-danger" id="btn-cancel" onclick="cancelOrder()" disabled>{{ t('order.cancel') }}</button>
+        <button class="btn btn-primary" id="btn-validate" onclick="validateOrder()" disabled style="flex:2;">{{ t('order.validate') }}</button>
+    </div>
+</div>
+
+<div id="popup-overlay" class="popup-overlay" style="display:none;">
+    <div class="popup">
+        <h2>{{ t('order.confirmed') }}</h2>
+        <div class="popup-items" id="popup-items"></div>
+        <div class="popup-total" id="popup-total"></div>
+        <button class="btn btn-primary btn-huge" onclick="newOrder()">{{ t('order.new') }}</button>
+    </div>
+</div>
+
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/checkout.js') }}"></script>
