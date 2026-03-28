@@ -56,5 +56,8 @@
   "bar.back": "Back to scan",
   "bar.nothing_to_unserve": "Nothing to undo",
   "checkout.overbooking_on": "Overbooking enabled",
-  "checkout.overbooking_off": "Overbooking disabled"
+  "checkout.overbooking_off": "Overbooking disabled",
+  "order.confirm_question": "Validate this order?",
+  "order.back": "Back",
+  "order.reset_confirm": "Reset the order?"
 }

@@ -27,11 +27,23 @@
     </div>
 </div>
 
-<div id="popup-overlay" class="popup-overlay" style="display:none;">
+<div id="confirm-overlay" class="popup-overlay" style="display:none;">
+    <div class="popup">
+        <h2>{{ t('order.confirm_question') }}</h2>
+        <div class="popup-items" id="confirm-items"></div>
+        <div class="popup-total" id="confirm-total"></div>
+        <div class="action-bar">
+            <button class="btn btn-secondary" onclick="dismissConfirm()" style="flex:1;">{{ t('order.back') }}</button>
+            <button class="btn btn-primary" onclick="submitOrder()" style="flex:2;">{{ t('order.validate') }}</button>
+        </div>
+    </div>
+</div>
+
+<div id="success-overlay" class="popup-overlay" style="display:none;">
     <div class="popup">
         <h2>{{ t('order.confirmed') }}</h2>
-        <div class="popup-items" id="popup-items"></div>
-        <div class="popup-total" id="popup-total"></div>
+        <div class="popup-items" id="success-items"></div>
+        <div class="popup-total" id="success-total"></div>
         <button class="btn btn-primary btn-huge" onclick="newOrder()">{{ t('order.new') }}</button>
     </div>
 </div>

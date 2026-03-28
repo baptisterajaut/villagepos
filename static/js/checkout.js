@@ -78,6 +78,8 @@ function undoLast() {
 }
 
 function cancelOrder() {
+    if (history.length === 0) return;
+    if (!confirm(t('order.reset_confirm'))) return;
     history = [];
     updateUI();
 }
@@ -119,12 +121,29 @@ function updateUI() {
     totalEl.textContent = formatCents(total);
 }
 
-async function validateOrder() {
+function validateOrder() {
+    if (history.length === 0) return;
+    const cart = getCart();
+    let total = 0;
+    const lines = Object.entries(cart).map(([pid, qty]) => {
+        const p = products.find(x => x.id === parseInt(pid));
+        total += (p.sale_price || 0) * qty;
+        return `${qty}× ${p.name}`;
+    });
+    document.getElementById('confirm-items').innerHTML = lines.join('<br>');
+    document.getElementById('confirm-total').textContent = formatCents(total);
+    document.getElementById('confirm-overlay').style.display = '';
+}
+
+function dismissConfirm() {
+    document.getElementById('confirm-overlay').style.display = 'none';
+}
+
+async function submitOrder() {
+    document.getElementById('confirm-overlay').style.display = 'none';
     const cart = getCart();
     const items = Object.entries(cart)
         .map(([pid, qty]) => ({ product_id: parseInt(pid), quantity: qty }));
-
-    if (items.length === 0) return;
 
     const resp = await fetch('/api/orders', {
         method: 'POST',
@@ -134,20 +153,16 @@ async function validateOrder() {
 
     if (resp.ok) {
         const order = await resp.json();
-        showConfirmation(order);
+        document.getElementById('success-items').innerHTML = order.items
+            .map(i => `${i.quantity}× ${i.product_name}`)
+            .join('<br>');
+        document.getElementById('success-total').textContent = formatCents(order.total);
+        document.getElementById('success-overlay').style.display = '';
     }
 }
 
-function showConfirmation(order) {
-    document.getElementById('popup-items').innerHTML = order.items
-        .map(i => `${i.quantity}× ${i.product_name}`)
-        .join('<br>');
-    document.getElementById('popup-total').textContent = formatCents(order.total);
-    document.getElementById('popup-overlay').style.display = '';
-}
-
 function newOrder() {
-    document.getElementById('popup-overlay').style.display = 'none';
+    document.getElementById('success-overlay').style.display = 'none';
     history = [];
     updateUI();
 }
