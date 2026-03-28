@@ -8,6 +8,7 @@
 </head>
 <body>
     <nav class="navbar">
+        <a href="{{ url_for('pages.index', lang=lang) }}" class="nav-brand">VillagePOS</a>
         <a href="{{ url_for('pages.admin', lang=lang) }}" class="nav-link">{{ t('nav.admin') }}</a>
         <a href="{{ url_for('pages.checkout', lang=lang) }}" class="nav-link">{{ t('nav.checkout') }}</a>
         <a href="{{ url_for('pages.bar_page', lang=lang) }}" class="nav-link">{{ t('nav.bar') }}</a>
@@ -25,5 +26,6 @@
         function t(key) { return T[key] || key; }
     </script>
     {% block scripts %}{% endblock %}
+    <footer class="footer">VillagePOS</footer>
 </body>
 </html>
