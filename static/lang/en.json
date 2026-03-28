@@ -1,7 +1,7 @@
 {
   "app.title": "VillagePOS",
   "nav.admin": "Admin",
-  "nav.register": "Register",
+  "nav.checkout": "Checkout",
   "nav.bar": "Bar",
   "nav.dashboard": "Dashboard",
   "nav.display": "Display",

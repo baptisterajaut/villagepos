@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}{{ t('nav.register') }} — {{ t('app.title') }}{% endblock %}
+{% block title %}{{ t('nav.checkout') }} — {{ t('app.title') }}{% endblock %}
 {% block content %}
-<h1>{{ t('nav.register') }}</h1>
+<h1>{{ t('nav.checkout') }}</h1>
 <div class="product-grid" id="product-grid"></div>
 <div class="cart" id="cart" style="display:none;">
     <h2>{{ t('order.detail') }}</h2>
@@ -10,5 +10,5 @@
 <button class="btn btn-primary" id="btn-validate" onclick="validateOrder()" disabled>{{ t('order.validate') }}</button>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/caisse.js') }}"></script>
+<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>
 {% endblock %}

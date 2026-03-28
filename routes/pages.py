@@ -10,10 +10,10 @@ def admin():
     return render_template("admin.html")
 
 
-@pages.route("/caisse")
-def caisse():
-    """Render the caisse (register) page."""
-    return render_template("caisse.html")
+@pages.route("/checkout")
+def checkout():
+    """Render the checkout page."""
+    return render_template("checkout.html")
 
 
 @pages.route("/bar")
