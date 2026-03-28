@@ -72,4 +72,5 @@ def broadcast(event: str, data: str):
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True)
+    ssl_ctx = "adhoc" if os.environ.get("SSL") else None
+    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True, ssl_context=ssl_ctx)

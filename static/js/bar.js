@@ -6,12 +6,26 @@ let currentOrder = null;
 let serveHistory = []; // stack of item_id for undo
 
 async function startCamera() {
-    const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }
-    });
-    video.srcObject = stream;
-    video.play();
-    requestAnimationFrame(scanFrame);
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' }
+        });
+        video.srcObject = stream;
+        video.play();
+        requestAnimationFrame(scanFrame);
+    } catch (e) {
+        // Camera unavailable (no HTTPS, no permission, no device)
+        video.parentElement.style.display = 'none';
+    }
+}
+
+function manualLookup() {
+    const input = document.getElementById('manual-uuid');
+    const uuid = input.value.trim();
+    if (uuid) {
+        input.value = '';
+        loadOrder(uuid);
+    }
 }
 
 function scanFrame() {

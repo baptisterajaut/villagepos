@@ -8,6 +8,10 @@
         <canvas id="scan-canvas"></canvas>
     </div>
     <p style="text-align:center; color:#888; font-size:20px;">{{ t('order.scan') }}</p>
+    <div style="margin-top:var(--gap); display:flex; gap:var(--gap);">
+        <input type="text" id="manual-uuid" placeholder="UUID" style="flex:1; padding:14px; font-size:18px; border:1px solid #ddd; border-radius:var(--radius);">
+        <button class="btn btn-primary" onclick="manualLookup()">OK</button>
+    </div>
 </div>
 
 <div id="order-section" style="display:none;">
