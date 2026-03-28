@@ -33,6 +33,7 @@
   "order.confirmed": "Order confirmed!",
   "order.undo": "↩",
   "order.cancel": "Cancel",
+  "order.reset": "Reset",
   "display.waiting": "Waiting for order...",
   "lang.switch": "Français",
   "stock.level": "Stock level",
@@ -53,5 +54,7 @@
   "session.products": "Product breakdown",
   "session.ordered": "Ordered",
   "bar.back": "Back to scan",
-  "bar.nothing_to_unserve": "Nothing to undo"
+  "bar.nothing_to_unserve": "Nothing to undo",
+  "checkout.overbooking_on": "Overbooking enabled",
+  "checkout.overbooking_off": "Overbooking disabled"
 }

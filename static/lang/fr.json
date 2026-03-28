@@ -33,6 +33,7 @@
   "order.confirmed": "Commande validée !",
   "order.undo": "↩",
   "order.cancel": "Annuler",
+  "order.reset": "Réinitialiser",
   "display.waiting": "En attente de commande...",
   "lang.switch": "English",
   "stock.level": "Niveau de stock",
@@ -53,5 +54,7 @@
   "session.products": "Détail par produit",
   "session.ordered": "Commandé",
   "bar.back": "Retour au scan",
-  "bar.nothing_to_unserve": "Rien à annuler"
+  "bar.nothing_to_unserve": "Rien à annuler",
+  "checkout.overbooking_on": "Overbooking activé",
+  "checkout.overbooking_off": "Overbooking désactivé"
 }

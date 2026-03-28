@@ -1,5 +1,6 @@
 let products = [];
 let history = []; // stack of product_id additions for undo
+let overbooking = false;
 
 async function checkSession() {
     const resp = await fetch('/api/sessions/current');
@@ -22,6 +23,24 @@ async function loadProducts() {
     const resp = await fetch('/api/products');
     products = await resp.json();
     renderGrid();
+    renderOverbookingBtn();
+}
+
+function toggleOverbooking() {
+    overbooking = !overbooking;
+    renderOverbookingBtn();
+    renderGrid();
+}
+
+function renderOverbookingBtn() {
+    const btn = document.getElementById('btn-overbooking');
+    if (overbooking) {
+        btn.textContent = t('checkout.overbooking_on');
+        btn.className = 'btn btn-danger';
+    } else {
+        btn.textContent = t('checkout.overbooking_off');
+        btn.className = 'btn btn-secondary';
+    }
 }
 
 function getCart() {
@@ -35,12 +54,16 @@ function getCart() {
 function renderGrid() {
     const cart = getCart();
     const grid = document.getElementById('product-grid');
-    grid.innerHTML = products.map(p => `
-        <div class="product-card ${cart[p.id] ? 'selected' : ''}" onclick="addProduct(${p.id})">
+    grid.innerHTML = products.map(p => {
+        const qty = cart[p.id] || 0;
+        const outOfStock = !overbooking && !p.unlimited && p.stock <= 0;
+        const disabled = outOfStock ? 'disabled' : '';
+        return `<div class="product-card ${qty ? 'selected' : ''} ${disabled}"
+                     onclick="${outOfStock ? '' : `addProduct(${p.id})`}">
             <div class="name">${p.name}</div>
-            ${cart[p.id] ? `<div class="qty">${cart[p.id]}</div>` : ''}
-        </div>
-    `).join('');
+            <div class="qty">${qty || ''}</div>
+        </div>`;
+    }).join('');
 }
 
 function addProduct(id) {
@@ -131,5 +154,6 @@ function newOrder() {
 
 const evtSource = new EventSource('/api/stream');
 evtSource.addEventListener('session_changed', () => checkSession());
+evtSource.addEventListener('stock_update', () => loadProducts());
 
 checkSession();

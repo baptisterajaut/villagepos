@@ -4,6 +4,7 @@ const ctx = canvas.getContext('2d', { willReadFrequently: true });
 let scanning = true;
 let currentOrder = null;
 let serveHistory = []; // stack of item_id for undo
+let wasFullyServedOnScan = false;
 
 async function startCamera() {
     try {
@@ -54,6 +55,7 @@ async function loadOrder(uuid) {
     }
     currentOrder = await resp.json();
     serveHistory = [];
+    wasFullyServedOnScan = currentOrder.is_fully_served;
 
     fetch('/api/bar-log', {
         method: 'POST',
@@ -72,7 +74,7 @@ function renderOrder() {
     const buttonsEl = document.getElementById('serve-buttons');
     const undoBtn = document.getElementById('btn-bar-undo');
 
-    if (currentOrder.is_fully_served) {
+    if (wasFullyServedOnScan) {
         statusEl.innerHTML = `<div class="status-served">${t('order.already_served')}</div>`;
         buttonsEl.innerHTML = '';
         undoBtn.disabled = true;

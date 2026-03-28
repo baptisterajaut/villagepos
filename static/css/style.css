@@ -109,10 +109,11 @@ h1 { margin-bottom: var(--gap); font-size: 1.5rem; }
     align-items: center;
     justify-content: center;
 }
-.product-card:active { transform: scale(0.96); }
+.product-card:active:not(.disabled) { transform: scale(0.96); }
 .product-card.selected { border-color: var(--green); background: var(--green-dark); }
+.product-card.disabled { opacity: 0.3; cursor: not-allowed; }
 .product-card .name { font-weight: 700; font-size: 22px; }
-.product-card .qty { font-size: 32px; font-weight: 700; margin-top: 4px; }
+.product-card .qty { font-size: 32px; font-weight: 700; margin-top: 4px; min-height: 38px; }
 
 .serve-btn {
     background: var(--blue);

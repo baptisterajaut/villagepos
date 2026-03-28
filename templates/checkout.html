@@ -7,6 +7,9 @@
 </div>
 
 <div id="checkout-ui" style="display:none;">
+    <div style="margin-bottom:var(--gap);">
+        <button class="btn btn-secondary" id="btn-overbooking" onclick="toggleOverbooking()"></button>
+    </div>
     <div class="product-grid" id="product-grid"></div>
 
     <div class="cart" id="cart" style="display:none;">
@@ -18,8 +21,8 @@
     </div>
 
     <div class="action-bar">
+        <button class="btn btn-danger" id="btn-cancel" onclick="cancelOrder()" disabled>{{ t('order.reset') }}</button>
         <button class="btn btn-undo" id="btn-undo" onclick="undoLast()" disabled>↩</button>
-        <button class="btn btn-danger" id="btn-cancel" onclick="cancelOrder()" disabled>{{ t('order.cancel') }}</button>
         <button class="btn btn-primary" id="btn-validate" onclick="validateOrder()" disabled style="flex:2;">{{ t('order.validate') }}</button>
     </div>
 </div>
