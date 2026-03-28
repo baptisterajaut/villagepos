@@ -43,10 +43,10 @@ def seed_products():
     """Seed default products if the table is empty."""
     if Product.query.count() == 0:
         defaults = [
-            Product(name="Biere", price=2.50, stock=100, unlimited=False),
-            Product(name="Vin", price=3.00, stock=50, unlimited=False),
-            Product(name="Saucisse", price=4.00, stock=80, unlimited=False),
-            Product(name="Soft", price=1.50, stock=0, unlimited=True),
+            Product(name="Biere", sale_price=250, cost_price=None, stock=100, unlimited=False),
+            Product(name="Vin", sale_price=300, cost_price=None, stock=50, unlimited=False),
+            Product(name="Saucisse", sale_price=400, cost_price=None, stock=80, unlimited=False),
+            Product(name="Soft", sale_price=150, cost_price=None, stock=0, unlimited=True),
         ]
         db.session.add_all(defaults)
         db.session.commit()
