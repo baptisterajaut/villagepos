@@ -68,3 +68,53 @@ def test_list_sessions(client):
     resp = client.get("/api/sessions")
     assert resp.status_code == 200
     assert len(resp.get_json()) == 2
+
+
+def test_bar_log_scan_and_confirm(session_client):
+    """POST bar-log entries for scan and confirm actions."""
+    resp = session_client.post("/api/orders", json={
+        "items": [{"product_id": 1, "quantity": 1}]
+    })
+    uuid = resp.get_json()["uuid"]
+    resp = session_client.post("/api/bar-log", json={
+        "order_uuid": uuid, "action": "scanned"
+    })
+    assert resp.status_code == 201
+    resp = session_client.post("/api/bar-log", json={
+        "order_uuid": uuid, "action": "confirmed"
+    })
+    assert resp.status_code == 201
+    resp = session_client.get("/api/sessions/1/bar-log")
+    logs = resp.get_json()
+    assert len(logs) == 2
+    assert logs[0]["action"] == "scanned"
+    assert logs[1]["action"] == "confirmed"
+
+
+def test_session_summary(session_client):
+    """Session summary computes totals correctly."""
+    session_client.post("/api/orders", json={
+        "items": [{"product_id": 1, "quantity": 2}, {"product_id": 3, "quantity": 1}]
+    })
+    session_client.post("/api/orders", json={
+        "items": [{"product_id": 2, "quantity": 1}]
+    })
+    # Serve all items of first order
+    resp = session_client.get("/api/orders")
+    orders = resp.get_json()
+    first_order = orders[0]
+    for item in first_order["items"]:
+        for _ in range(item["quantity"]):
+            session_client.put(
+                f"/api/orders/{first_order['uuid']}/serve-item",
+                json={"order_item_id": item["id"]}
+            )
+
+    resp = session_client.get("/api/sessions/1/summary")
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["total_orders"] == 2
+    assert data["fully_served"] == 1
+    assert data["revenue"] > 0
+    assert data["cost"] > 0
+    assert data["profit"] == data["revenue"] - data["cost"]

@@ -1,8 +1,8 @@
 """Session management endpoints."""
 import json
 from datetime import datetime, timezone
-from flask import Blueprint, jsonify
-from models import db, Session, BarLog
+from flask import Blueprint, jsonify, request
+from models import db, Session, BarLog, Order
 
 sessions_bp = Blueprint("sessions", __name__, url_prefix="/api")
 
@@ -86,6 +86,63 @@ def list_sessions():
     """List all sessions, most recent first."""
     sessions = Session.query.order_by(Session.opened_at.desc()).all()
     return jsonify([serialize_session(s) for s in sessions])
+
+
+@sessions_bp.route("/bar-log", methods=["POST"])
+def create_bar_log():
+    """Log a bar action (scan or confirm)."""
+    data = request.get_json()
+    order = Order.query.filter_by(uuid=data["order_uuid"]).first()
+    session_id = order.session_id if order else None
+
+    log = BarLog(
+        session_id=session_id,
+        order_uuid=data["order_uuid"],
+        action=data["action"],
+    )
+    db.session.add(log)
+    db.session.commit()
+    return jsonify({"ok": True}), 201
+
+
+@sessions_bp.route("/sessions/<int:session_id>/summary", methods=["GET"])
+def get_session_summary(session_id):
+    """Compute and return session summary."""
+    db.get_or_404(Session, session_id)
+    orders = Order.query.filter_by(session_id=session_id).all()
+
+    total_orders = len(orders)
+    fully_served = sum(1 for o in orders if o.is_fully_served)
+
+    revenue = 0
+    cost = 0
+    cost_complete = True
+    product_breakdown = {}
+
+    for order in orders:
+        for item in order.items:
+            revenue += (item.sale_price or 0) * item.quantity
+            if item.cost_price is not None:
+                cost += item.cost_price * item.quantity
+            else:
+                cost_complete = False
+
+            name = item.product.name
+            if name not in product_breakdown:
+                product_breakdown[name] = {"ordered": 0, "served": 0}
+            product_breakdown[name]["ordered"] += item.quantity
+            product_breakdown[name]["served"] += item.served
+
+    return jsonify({
+        "total_orders": total_orders,
+        "fully_served": fully_served,
+        "not_fully_served": total_orders - fully_served,
+        "revenue": revenue,
+        "cost": cost,
+        "profit": revenue - cost,
+        "cost_complete": cost_complete,
+        "products": product_breakdown,
+    })
 
 
 @sessions_bp.route("/sessions/<int:session_id>/bar-log", methods=["GET"])
