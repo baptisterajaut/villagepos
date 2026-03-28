@@ -119,3 +119,26 @@ def list_orders():
     """Return the 50 most recent orders."""
     orders = Order.query.order_by(Order.created_at.desc()).limit(50).all()
     return jsonify([serialize_order(o) for o in orders])
+
+
+@api.route("/orders/<order_uuid>/serve", methods=["PUT"])
+def serve_order(order_uuid):
+    """Mark an order as served and decrement stock for non-unlimited products."""
+    order = Order.query.filter_by(uuid=order_uuid).first()
+    if not order:
+        return jsonify({"error": "Not found"}), 404
+    if order.status == "served":
+        return jsonify({"error": "Already served"}), 409
+
+    order.status = "served"
+    for item in order.items:
+        product = db.session.get(Product, item.product_id)
+        if product and not product.unlimited:
+            product.stock -= item.quantity
+    db.session.commit()
+
+    from app import broadcast  # pylint: disable=import-outside-toplevel
+    broadcast("order_served", json.dumps({"uuid": order.uuid}))
+    broadcast("stock_update", json.dumps({}))
+
+    return jsonify(serialize_order(order))
