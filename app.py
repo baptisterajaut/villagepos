@@ -17,6 +17,9 @@ def create_app():
 
     db.init_app(flask_app)
 
+    from routes.api import api
+    flask_app.register_blueprint(api)
+
     with flask_app.app_context():
         db.create_all()
         seed_products()
