@@ -70,7 +70,33 @@ def broadcast(event: str, data: str):
         sse_listeners.remove(q)
 
 
+def _get_ssl_context():
+    """Return a persistent self-signed SSL context, or None if SSL is not enabled."""
+    if not os.environ.get("SSL"):
+        return None
+    cert_path = os.path.join(os.path.dirname(__file__), "instance", "cert.pem")
+    key_path = os.path.join(os.path.dirname(__file__), "instance", "key.pem")
+    if not (os.path.exists(cert_path) and os.path.exists(key_path)):
+        from OpenSSL import crypto  # pylint: disable=import-outside-toplevel
+        key = crypto.PKey()
+        key.generate_key(crypto.TYPE_RSA, 2048)
+        cert = crypto.X509()
+        cert.get_subject().CN = "villagepos"
+        cert.set_serial_number(1000)
+        cert.gmtime_adj_notBefore(0)
+        cert.gmtime_adj_notAfter(365 * 24 * 60 * 60)
+        cert.set_issuer(cert.get_subject())
+        cert.set_pubkey(key)
+        cert.sign(key, "sha256")
+        os.makedirs(os.path.dirname(cert_path), exist_ok=True)
+        with open(cert_path, "wb") as f:
+            f.write(crypto.dump_certificate(crypto.FILETYPE_PEM, cert))
+        with open(key_path, "wb") as f:
+            f.write(crypto.dump_privatekey(crypto.FILETYPE_PEM, key))
+    return (cert_path, key_path)
+
+
 if __name__ == "__main__":
     app = create_app()
-    ssl_ctx = "adhoc" if os.environ.get("SSL") else None
-    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True, ssl_context=ssl_ctx)
+    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True,
+            ssl_context=_get_ssl_context())
