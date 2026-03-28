@@ -59,5 +59,7 @@
   "checkout.overbooking_off": "Overbooking disabled",
   "order.confirm_question": "Validate this order?",
   "order.back": "Back",
-  "order.reset_confirm": "Reset the order?"
+  "order.reset_confirm": "Reset the order?",
+  "settings.ticket_title": "Ticket title",
+  "settings.ticket_title_placeholder": "E.g. Village Festival"
 }

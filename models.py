@@ -7,6 +7,13 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 
 
+class Setting(db.Model):  # pylint: disable=too-few-public-methods
+    """Key-value store for app settings (ticket title, etc.)."""
+
+    key = db.Column(db.String(50), primary_key=True)
+    value = db.Column(db.String(200), nullable=False, default="")
+
+
 class Session(db.Model):  # pylint: disable=too-few-public-methods
     """A sales session (typically one per day/event)."""
 

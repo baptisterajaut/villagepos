@@ -2,7 +2,7 @@
 import json
 from datetime import datetime, timezone
 from flask import Blueprint, jsonify, request
-from models import db, Session, BarLog, Order
+from models import db, Session, Setting, BarLog, Order
 
 sessions_bp = Blueprint("sessions", __name__, url_prefix="/api")
 
@@ -143,6 +143,27 @@ def get_session_summary(session_id):
         "cost_complete": cost_complete,
         "products": product_breakdown,
     })
+
+
+@sessions_bp.route("/settings", methods=["GET"])
+def get_settings():
+    """Return all settings as a dict."""
+    rows = Setting.query.all()
+    return jsonify({r.key: r.value for r in rows})
+
+
+@sessions_bp.route("/settings", methods=["PUT"])
+def update_settings():
+    """Update settings (merge). Body: {"key": "value", ...}."""
+    data = request.get_json()
+    for key, value in data.items():
+        setting = db.session.get(Setting, key)
+        if setting:
+            setting.value = value
+        else:
+            db.session.add(Setting(key=key, value=value))
+    db.session.commit()
+    return jsonify({"ok": True})
 
 
 @sessions_bp.route("/sessions/<int:session_id>/bar-log", methods=["GET"])

@@ -6,7 +6,7 @@
   <img src="screenshots/checkout.jpg" alt="Interface caisse" width="300">
 </p>
 
-> **POC** — Ceci est une preuve de concept. Les QR codes sont affichés à l'écran (mode demo) ou imprimés en console (mode printer). L'impression thermique physique (PT-210) n'est pas encore implémentée.
+> **POC** — Ceci est une preuve de concept.
 
 > **Pas de sécurité** — Pas d'authentification, pas de chiffrement au repos. Prévu pour une utilisation sur un réseau privé (WiFi) uniquement.
 
@@ -22,7 +22,7 @@ uv venv && uv pip install -r requirements.txt
 # Mode demo (QR affiché à l'écran)
 APP_MODE=demo .venv/bin/python app.py
 
-# Mode imprimante (stub — affiche le ticket en console)
+# Mode imprimante (envoie les tickets vers l'imprimante PT-210 ou l'émulateur)
 APP_MODE=printer .venv/bin/python app.py
 ```
 
@@ -33,6 +33,22 @@ Pour activer HTTPS (nécessaire pour la caméra du bar sur mobile) :
 ```bash
 SSL=1 APP_MODE=demo .venv/bin/python app.py
 ```
+
+## Imprimante thermique
+
+VillagePOS inclut un driver ESC/POS Python pour imprimantes thermiques PT-210 (package `thermal/`) et un **émulateur PT-210 en pygame** qui rend les tickets visuellement.
+
+```bash
+# Lancer l'émulateur (écoute sur TCP :9100)
+.venv/bin/python -m thermal
+
+# Puis lancer l'appli en mode imprimante
+APP_MODE=printer .venv/bin/python app.py
+```
+
+Le titre du ticket (nom de la fête) est configurable depuis la page d'administration. Laisser vide pour imprimer sans titre.
+
+En l'absence d'émulateur ou d'imprimante, les tickets sont affichés en console.
 
 ## Pages
 
@@ -79,6 +95,10 @@ Tous les endpoints sous `/api/` :
 - `GET /api/orders` — lister les commandes récentes
 - `PUT /api/orders/<uuid>/serve-item` — servir une unité
 - `PUT /api/orders/<uuid>/unserve-item` — annuler un service
+
+**Paramètres :**
+- `GET /api/settings` — récupérer tous les paramètres
+- `PUT /api/settings` — modifier les paramètres
 
 **Autre :**
 - `GET /api/stream` — flux d'événements SSE

@@ -1,7 +1,7 @@
 """Order management endpoints."""
 import json
 from flask import Blueprint, request, jsonify, current_app
-from models import db, Product, Order, OrderItem, Session, BarLog
+from models import db, Product, Order, OrderItem, Session, Setting, BarLog
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/api")
 
@@ -61,7 +61,9 @@ def create_order():
     mode = current_app.config["APP_MODE"]
     if mode == "printer":
         from printer import print_ticket  # pylint: disable=import-outside-toplevel
-        print_ticket(order.uuid, order_data["items"])
+        setting = db.session.get(Setting, "ticket_title")
+        print_ticket(order.uuid, order_data["items"],
+                     title=setting.value if setting else "")
 
     from app import broadcast  # pylint: disable=import-outside-toplevel
     broadcast("new_order", json.dumps({"uuid": order.uuid}))

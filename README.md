@@ -6,7 +6,7 @@
   <img src="screenshots/checkout.jpg" alt="Checkout interface" width="300">
 </p>
 
-> **POC** — This is a proof of concept. QR codes are displayed on screen (demo mode) or printed to console (printer mode). Physical thermal printing (PT-210) is not yet implemented.
+> **POC** — This is a proof of concept.
 
 > **No security** — No authentication, no encryption at rest. Intended for use on a private network (WiFi) only.
 
@@ -22,11 +22,27 @@ uv venv && uv pip install -r requirements.txt
 # Demo mode (QR displayed on screen instead of printed)
 APP_MODE=demo .venv/bin/python app.py
 
-# Printer mode (stub — prints ticket to console)
+# Printer mode (sends tickets to PT-210 printer or emulator)
 APP_MODE=printer .venv/bin/python app.py
 ```
 
 Server runs on `http://0.0.0.0:5000` — accessible from any device on the local network.
+
+## Thermal Printer
+
+VillagePOS includes a Python ESC/POS driver for PT-210 thermal printers (`thermal/` package) and a **pygame-based PT-210 emulator** that renders tickets visually.
+
+```bash
+# Start the emulator (listens on TCP :9100)
+.venv/bin/python -m thermal
+
+# Then start the app in printer mode
+APP_MODE=printer .venv/bin/python app.py
+```
+
+The ticket title (festival name) is configurable from the admin page. Leave it empty to print tickets without a title.
+
+When no emulator or printer is listening, tickets fall back to console output.
 
 ## Pages
 
@@ -73,6 +89,10 @@ All endpoints under `/api/`:
 - `GET /api/orders` — list recent orders
 - `PUT /api/orders/<uuid>/serve-item` — serve one unit
 - `PUT /api/orders/<uuid>/unserve-item` — undo one serve
+
+**Settings:**
+- `GET /api/settings` — get all settings
+- `PUT /api/settings` — update settings
 
 **Other:**
 - `GET /api/stream` — SSE event stream

@@ -59,5 +59,7 @@
   "checkout.overbooking_off": "Overbooking désactivé",
   "order.confirm_question": "Valider cette commande ?",
   "order.back": "Retour",
-  "order.reset_confirm": "Réinitialiser la commande ?"
+  "order.reset_confirm": "Réinitialiser la commande ?",
+  "settings.ticket_title": "Titre du ticket",
+  "settings.ticket_title_placeholder": "Ex: Fete du village"
 }

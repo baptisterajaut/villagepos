@@ -3,6 +3,15 @@
 {% block content %}
 <h1>{{ t('nav.admin') }}</h1>
 
+<!-- Ticket settings -->
+<div class="session-card">
+    <div class="form-group" style="display:flex;align-items:center;gap:8px;margin:0;">
+        <label style="margin:0;white-space:nowrap;">{{ t('settings.ticket_title') }}</label>
+        <input type="text" id="ticket-title" placeholder="{{ t('settings.ticket_title_placeholder') }}" style="flex:1;">
+        <button class="btn btn-primary" onclick="saveTicketTitle()">{{ t('product.save') }}</button>
+    </div>
+</div>
+
 <!-- Session management -->
 <div class="session-card" id="session-section"></div>
 

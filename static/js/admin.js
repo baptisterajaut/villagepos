@@ -159,6 +159,24 @@ evtSource.addEventListener('item_served', () => loadSession());
 evtSource.addEventListener('item_unserved', () => loadSession());
 evtSource.addEventListener('session_changed', () => { loadSession(); loadHistory(); });
 
+// === Settings ===
+
+async function loadSettings() {
+    const resp = await fetch('/api/settings');
+    const settings = await resp.json();
+    document.getElementById('ticket-title').value = settings.ticket_title || '';
+}
+
+async function saveTicketTitle() {
+    const value = document.getElementById('ticket-title').value;
+    await fetch('/api/settings', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ticket_title: value}),
+    });
+}
+
+loadSettings();
 loadProducts();
 loadSession();
 loadHistory();

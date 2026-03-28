@@ -2,3 +2,6 @@ flask==3.1.*
 flask-sqlalchemy==3.1.*
 pyopenssl
 pytest==8.*
+# Emulator (optional — not needed with a real PT-210)
+pygame-ce>=2.5
+qrcode>=7.0
