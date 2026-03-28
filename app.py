@@ -17,8 +17,17 @@ def create_app():
 
     db.init_app(flask_app)
 
-    from routes.api import api
+    from routes.api import api  # pylint: disable=import-outside-toplevel
     flask_app.register_blueprint(api)
+
+    from i18n import load_translations, translate  # pylint: disable=import-outside-toplevel
+    from flask import request as flask_request  # pylint: disable=import-outside-toplevel
+
+    @flask_app.context_processor
+    def inject_i18n():
+        lang = flask_request.args.get("lang") or flask_request.cookies.get("lang") or "fr"
+        translations = load_translations(lang)
+        return {"t": lambda key: translate(translations, key), "lang": lang}
 
     with flask_app.app_context():
         db.create_all()
