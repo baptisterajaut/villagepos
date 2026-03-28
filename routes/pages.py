@@ -4,6 +4,12 @@ from flask import Blueprint, render_template, current_app
 pages = Blueprint("pages", __name__)
 
 
+@pages.route("/")
+def index():
+    """Redirect to checkout page."""
+    return render_template("index.html")
+
+
 @pages.route("/admin")
 def admin():
     """Render the admin page."""

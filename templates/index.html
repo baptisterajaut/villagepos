@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t('app.title') }}{% endblock %}
+{% block content %}
+<h1>{{ t('app.title') }}</h1>
+<div class="product-grid">
+    <a href="{{ url_for('pages.checkout', lang=lang) }}" class="product-card" style="text-decoration:none;">
+        <div class="name">{{ t('nav.checkout') }}</div>
+    </a>
+    <a href="{{ url_for('pages.bar_page', lang=lang) }}" class="product-card" style="text-decoration:none;">
+        <div class="name">{{ t('nav.bar') }}</div>
+    </a>
+    <a href="{{ url_for('pages.admin', lang=lang) }}" class="product-card" style="text-decoration:none;">
+        <div class="name">{{ t('nav.admin') }}</div>
+    </a>
+    <a href="{{ url_for('pages.dashboard', lang=lang) }}" class="product-card" style="text-decoration:none;">
+        <div class="name">{{ t('nav.dashboard') }}</div>
+    </a>
+    <a href="{{ url_for('pages.display', lang=lang) }}" class="product-card" style="text-decoration:none;">
+        <div class="name">{{ t('nav.display') }}</div>
+    </a>
+</div>
+{% endblock %}
