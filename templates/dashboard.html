@@ -2,7 +2,10 @@
 {% block title %}{{ t('nav.dashboard') }} — {{ t('app.title') }}{% endblock %}
 {% block content %}
 <h1>{{ t('nav.dashboard') }}</h1>
-<div class="dash-grid">
+<div id="no-session-dash" style="display:none;">
+    <p style="color:#888; font-size:20px;">{{ t('session.no_session') }}</p>
+</div>
+<div id="dash-content" class="dash-grid">
     <div class="dash-card">
         <h2>{{ t('order.recent') }}</h2>
         <div id="orders-list"></div>
