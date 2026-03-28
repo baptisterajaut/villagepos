@@ -1,7 +1,7 @@
 """Order management endpoints."""
 import json
 from flask import Blueprint, request, jsonify, current_app
-from models import db, Product, Order, OrderItem, Session
+from models import db, Product, Order, OrderItem, Session, BarLog
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/api")
 
@@ -83,3 +83,81 @@ def list_orders():
     """Return the 50 most recent orders."""
     orders = Order.query.order_by(Order.created_at.desc()).limit(50).all()
     return jsonify([serialize_order(o) for o in orders])
+
+
+@orders_bp.route("/orders/<order_uuid>/serve-item", methods=["PUT"])
+def serve_item(order_uuid):
+    """Serve one unit of an order item."""
+    order = Order.query.filter_by(uuid=order_uuid).first()
+    if not order:
+        return jsonify({"error": "Not found"}), 404
+
+    data = request.get_json()
+    item = db.session.get(OrderItem, data["order_item_id"])
+    if not item or item.order_id != order.id:
+        return jsonify({"error": "Item not found"}), 404
+
+    if item.served >= item.quantity:
+        return jsonify({"error": "Item already fully served"}), 409
+
+    item.served += 1
+    product = db.session.get(Product, item.product_id)
+    if product and not product.unlimited:
+        product.stock -= 1
+
+    log = BarLog(
+        session_id=order.session_id,
+        order_uuid=order.uuid,
+        action="served",
+        order_item_id=item.id,
+        product_name=item.product.name,
+    )
+    db.session.add(log)
+    db.session.commit()
+
+    from app import broadcast  # pylint: disable=import-outside-toplevel
+    broadcast("item_served", json.dumps({
+        "uuid": order.uuid, "item_id": item.id, "served": item.served
+    }))
+    broadcast("stock_update", json.dumps({}))
+
+    return jsonify(serialize_order(order))
+
+
+@orders_bp.route("/orders/<order_uuid>/unserve-item", methods=["PUT"])
+def unserve_item(order_uuid):
+    """Undo one served unit of an order item."""
+    order = Order.query.filter_by(uuid=order_uuid).first()
+    if not order:
+        return jsonify({"error": "Not found"}), 404
+
+    data = request.get_json()
+    item = db.session.get(OrderItem, data["order_item_id"])
+    if not item or item.order_id != order.id:
+        return jsonify({"error": "Item not found"}), 404
+
+    if item.served <= 0:
+        return jsonify({"error": "Nothing to unserve"}), 409
+
+    item.served -= 1
+    product = db.session.get(Product, item.product_id)
+    if product and not product.unlimited:
+        product.stock += 1
+
+    log = BarLog(
+        session_id=order.session_id,
+        order_uuid=order.uuid,
+        action="unserved",
+        order_item_id=item.id,
+        product_name=item.product.name,
+    )
+    db.session.add(log)
+    db.session.commit()
+
+    from app import broadcast  # pylint: disable=import-outside-toplevel
+    broadcast("item_unserved", json.dumps({
+        "uuid": order.uuid, "item_id": item.id, "served": item.served
+    }))
+    broadcast("stock_update", json.dumps({}))
+
+    return jsonify(serialize_order(order))

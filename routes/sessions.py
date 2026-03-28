@@ -2,7 +2,7 @@
 import json
 from datetime import datetime, timezone
 from flask import Blueprint, jsonify
-from models import db, Session
+from models import db, Session, BarLog
 
 sessions_bp = Blueprint("sessions", __name__, url_prefix="/api")
 
@@ -86,3 +86,18 @@ def list_sessions():
     """List all sessions, most recent first."""
     sessions = Session.query.order_by(Session.opened_at.desc()).all()
     return jsonify([serialize_session(s) for s in sessions])
+
+
+@sessions_bp.route("/sessions/<int:session_id>/bar-log", methods=["GET"])
+def get_bar_log(session_id):
+    """List all bar log entries for a session."""
+    logs = BarLog.query.filter_by(session_id=session_id)\
+        .order_by(BarLog.timestamp).all()
+    return jsonify([{
+        "id": log.id,
+        "timestamp": log.timestamp.isoformat(),
+        "order_uuid": log.order_uuid,
+        "action": log.action,
+        "order_item_id": log.order_item_id,
+        "product_name": log.product_name,
+    } for log in logs])
