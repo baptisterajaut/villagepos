@@ -1,29 +1,62 @@
 """Thermal printer interface for VillagePOS.
 
-Sends ESC/POS data over TCP to either the PT-210 emulator
-or a real printer (network-attached or ser2net bridge).
-Falls back to console output when nothing is listening.
+Transport is selected via the PRINTER env var:
+  tcp:host:port   – TCP socket (emulator or network printer, default)
+  bt:AA:BB:CC:DD:EE:FF – Bluetooth RFCOMM
+  /dev/...        – USB serial device
+  console         – stdout fallback
 """
+import os
 import socket
 
 from thermal import ThermalPrinter, ALIGN_CENTER
 
-PRINTER_HOST = "localhost"
-PRINTER_PORT = 9100
+PRINTER = os.environ.get("PRINTER", "tcp:localhost:9100")
+
+
+def _open_transport(spec: str):
+    """Return (write_fn, close_fn) for the given PRINTER spec."""
+    if spec == "console":
+        return None, None
+
+    if spec.startswith("bt:"):
+        addr = spec[3:]
+        sock = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM,
+                             socket.BTPROTO_RFCOMM)
+        sock.settimeout(5)
+        sock.connect((addr, 1))
+        return sock.sendall, sock.close
+
+    if spec.startswith("tcp:"):
+        rest = spec[4:]
+        host, port = rest.rsplit(":", 1)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(2)
+        sock.connect((host, int(port)))
+        return sock.sendall, sock.close
+
+    if spec.startswith("/dev/"):
+        fd = open(spec, "wb")  # noqa: SIM115
+        return fd.write, fd.close
+
+    return None, None
 
 
 def print_ticket(uuid: str, items: list[dict], title: str = ""):
     """Format and print a receipt for an order."""
     try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(2)
-        sock.connect((PRINTER_HOST, PRINTER_PORT))
-    except (ConnectionRefusedError, socket.timeout, OSError):
+        write_fn, close_fn = _open_transport(PRINTER)
+    except (ConnectionRefusedError, socket.timeout, OSError) as exc:
+        print(f"  [printer] {exc}")
+        _console_fallback(uuid, items, title)
+        return
+
+    if write_fn is None:
         _console_fallback(uuid, items, title)
         return
 
     try:
-        p = ThermalPrinter(sock.sendall)
+        p = ThermalPrinter(write_fn)
         p.align(ALIGN_CENTER)
 
         # -- Title (optional)
@@ -41,9 +74,10 @@ def print_ticket(uuid: str, items: list[dict], title: str = ""):
         parts = [f"{it['product_name']} x{it['quantity']}" for it in items]
         p.print_line(", ".join(parts))
 
-        p.feed(1)
+        p.feed(4)
     finally:
-        sock.close()
+        if close_fn:
+            close_fn()
 
 
 def _console_fallback(uuid: str, items: list[dict], title: str = ""):

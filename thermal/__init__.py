@@ -96,9 +96,9 @@ class ThermalPrinter:
     # -- Paper ---------------------------------------------------------
 
     def feed(self, lines=1):
-        """Advance paper. PT-210 uses blank 1px bitmaps for feed."""
+        """Advance paper by sending newlines."""
         for _ in range(lines):
-            self._write(b"\x1d\x76\x30\x30\x01\x00\x01\x00\x00")
+            self._write(b"\x0a")
 
     # -- Graphics ------------------------------------------------------
 
